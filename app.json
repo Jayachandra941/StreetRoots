@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "StreetRoots",
+    "slug": "streetroots",
+    "version": "0.1.0",
+    "scheme": "streetroots",
+    "icon": "./assets/brand/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true },
+    "android": {
+      "softwareKeyboardLayoutMode": "resize",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/foreground.png",
+        "backgroundColor": "#174D38"
+      }
+    },
+    "web": { "bundler": "metro", "favicon": "./assets/brand/icon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        { "backgroundColor": "#174D38", "image": "./assets/brand/foreground.png", "imageWidth": 176 }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a profile picture or before and after photos for your StreetRoots draft.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}

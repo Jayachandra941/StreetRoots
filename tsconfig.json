@@ -1,0 +1,20 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+    "types": ["react", "node"]
+  },
+  "include": [
+    "src/**/*.tsx",
+    "src/**/*.ts",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "tests/**/*.mts",
+    "nativewind-env.d.ts"
+  ]
+}
