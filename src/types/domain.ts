@@ -78,6 +78,7 @@ export interface Draft {
   category: Category;
   description: string;
   areaId: string;
+  communityId?: string;
   before?: string;
   after?: string;
 }

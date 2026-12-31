@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   blankDetails,
+  normaliseCity,
   normaliseDetails,
   toggleInterest,
   validateStep,
@@ -36,6 +37,13 @@ test('manual area names can use local scripts and exclude address details', () =
   for (const neighbourhood of ['', '1234', '#20 Example', 'Flat 45', 'Indiranagar, 560038']) {
     assert.ok(validateStep({ ...valid, neighbourhood }, 1));
   }
+});
+
+test('city aliases and whitespace normalize for cross-account discovery', () => {
+  assert.equal(normaliseCity('  Bangalore  '), 'Bengaluru');
+  assert.equal(normaliseCity('bENGALURU'), 'Bengaluru');
+  assert.equal(normaliseCity('Mysuru'), 'Mysuru');
+  assert.equal(normaliseCity('  Mysuru   Urban  ').includes('  '), false);
 });
 
 test('interests toggle without duplicates and final selection cannot be empty', () => {

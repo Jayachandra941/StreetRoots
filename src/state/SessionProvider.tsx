@@ -22,7 +22,10 @@ export function SessionProvider({ children, data }: PropsWithChildren<{ data: Ne
     setScoped((current) =>
       current.owner === owner ? { owner, session: reduceSession(current.session, action) } : current,
     );
-  const area = data.areas.find((item) => item.id === session.areaId) ?? data.areas[0];
+  const area =
+    (session.customArea && session.customArea.id === session.areaId ? session.customArea : undefined) ??
+    data.areas.find((item) => item.id === session.areaId) ??
+    data.areas[0];
   return (
     <SessionContext.Provider value={{ data, area, session, dispatch }}>
       {children}

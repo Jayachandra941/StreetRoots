@@ -18,13 +18,15 @@
     "site_url": "http://localhost:8081",
     "additional_redirect_urls": [
       "http://localhost:8081/auth/callback",
+      "http://localhost:8083/auth/callback",
+      "http://127.0.0.1:8083/auth/callback",
       "streetroots://auth/callback"
     ],
     "enable_signup": true,
     "enable_anonymous_sign_ins": false,
-    "minimum_password_length": 10,
+    "minimum_password_length": 6,
     "email": {
-      "enable_signup": true,
+      "enabled": true,
       "enable_confirmations": true
     }
   }

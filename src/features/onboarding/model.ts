@@ -28,6 +28,11 @@ export const blankDetails: Details = {
   interests: [],
 };
 
+export function normaliseCity(city: string): string {
+  const cleaned = city.trim().replace(/\s+/g, ' ');
+  return ['bangalore', 'bengaluru'].includes(cleaned.toLowerCase()) ? 'Bengaluru' : cleaned;
+}
+
 export const steps = ['Your profile', 'Your neighbourhood', 'Your interests'] as const;
 
 export function normaliseDetails(input: Details): Details {
@@ -37,7 +42,7 @@ export function normaliseDetails(input: Details): Details {
     username: input.username.trim().toLowerCase(),
     bio: input.bio.trim(),
     state: input.state.trim(),
-    city: input.city.trim(),
+    city: normaliseCity(input.city),
     neighbourhood: input.neighbourhood.trim(),
     interests: [...new Set(input.interests)],
   };

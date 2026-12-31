@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { resolveBackend } from '../src/config/env.ts';
 import { callbackCode, validateAuth, errorMessage } from '../src/features/auth/rules.ts';
-import { accountAccess, routesFor, landingFor, type Access } from '../src/state/access.ts';
+import {
+  accountAccess,
+  canModerate,
+  routesFor,
+  landingFor,
+  type Access,
+} from '../src/state/access.ts';
 import { chunkedStore, type Store } from '../src/services/supabase/secureChunks.ts';
 import type { Account } from '../src/types/database.ts';
 
@@ -28,10 +34,14 @@ test('validation preserves existing login passwords and checks new passwords', (
   assert.equal(validateAuth('login', email, 'legacy'), undefined);
   assert.equal(validateAuth('forgot', email), undefined);
   for (const mode of ['register', 'reset'] as const) {
-    assert.ok(validateAuth(mode, email, 'short', 'short'));
-    assert.ok(validateAuth(mode, email, '            ', '            '));
+    assert.ok(validateAuth(mode, email, 'five5', 'five5'));
+    assert.ok(validateAuth(mode, email, '      ', '      '));
+    assert.equal(validateAuth(mode, email, 'six666', 'six666'), undefined);
     assert.ok(validateAuth(mode, email, 'new example password', 'different'));
-    assert.equal(validateAuth(mode, email, 'new example password', 'new example password'), undefined);
+    assert.equal(
+      validateAuth(mode, email, 'new example password', 'new example password'),
+      undefined,
+    );
   }
   assert.doesNotMatch(errorMessage(new Error('private details')), /private details/);
 });
@@ -54,6 +64,7 @@ test('only complete accounts and deliberate demo mode open the tab and detail ro
   const states: Access['stage'][] = [
     'guest',
     'checking',
+    'restricted',
     'error',
     'invalid',
     'initial',
@@ -72,6 +83,8 @@ test('only complete accounts and deliberate demo mode open the tab and detail ro
   }
   assert.equal(landingFor('guest'), '/welcome');
   assert.equal(landingFor('recovery'), '/reset-password');
+  assert.equal(landingFor('restricted'), '/account-status');
+  assert.ok(routesFor('restricted').status);
   assert.equal(landingFor('onboarding'), '/onboarding');
 });
 
@@ -88,6 +101,7 @@ test('an absent, incomplete or mismatched profile cannot grant access', () => {
     created_at: 'now',
     updated_at: 'now',
     onboarded_at: 'now',
+    message_discoverable: false,
     user_interests: [{ interest: 'Cleanup' }],
   };
   assert.equal(accountAccess('1', '', null).stage, 'onboarding');
@@ -95,6 +109,16 @@ test('an absent, incomplete or mismatched profile cannot grant access', () => {
   assert.equal(accountAccess('1', '', { ...profile, onboarded_at: '' }).stage, 'onboarding');
   assert.equal(accountAccess('2', '', profile).stage, 'error');
   assert.equal(accountAccess('1', '', profile).stage, 'ready');
+  const ready = accountAccess('1', '', profile);
+  if (ready.stage !== 'ready') assert.fail('Expected a complete account');
+  const staff = { id: '1', role: 'moderator', status: 'active', notice: null } as const;
+  assert.ok(canModerate({ ...ready, moderation: staff }));
+  assert.ok(canModerate({ ...ready, moderation: { ...staff, role: 'admin' } }));
+  assert.equal(canModerate({ ...ready, moderation: { ...staff, id: '2' } }), false);
+  assert.equal(canModerate({ ...ready, moderation: { ...staff, status: 'banned' } }), false);
+  assert.equal(canModerate({ ...ready, moderation: { ...staff, role: 'user' } }), false);
+  assert.equal(canModerate(ready), false);
+  assert.equal(canModerate({ stage: 'demo' }), false);
 });
 
 test('native session storage keeps UTF-8 parts small and survives interrupted replacements', async () => {

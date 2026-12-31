@@ -1,27 +1,25 @@
 import type { NeighborhoodData } from '@/types/domain';
 import type { Account } from '@/types/database';
+import { prioritiseAccountAreas } from '@/utils/discovery';
 import { fixtures } from './mock/fixtures';
+import { backend } from '@/config/env';
 
-// The account is real when configured. Social records remain separate demo objects.
+// The router needs a shell before login, during recovery and for restricted accounts.
+// AuthProvider loads the private profile once. The root layout applies it only when ready.
 export interface NeighborhoodRepository {
   load(signal: AbortSignal): Promise<NeighborhoodData>;
 }
 
 export const repository: NeighborhoodRepository = {
   async load() {
-    return fixtures;
+    return backend.mode === 'live' ? { ...fixtures, activities: [] } : fixtures;
   },
 };
 
 export function withAccount(data: NeighborhoodData, account: Account): NeighborhoodData {
-  const area = data.areas.find(
-    (item) =>
-      item.name.toLowerCase() === account.neighbourhood.toLowerCase() &&
-      item.city.toLowerCase() === account.city.toLowerCase(),
-  );
   return {
     ...data,
-    areas: area ? [area, ...data.areas.filter((item) => item !== area)] : data.areas,
+    areas: prioritiseAccountAreas(data.areas, account),
     profile: {
       id: account.id,
       name: account.full_name,

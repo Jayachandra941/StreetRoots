@@ -14,8 +14,15 @@ expo-env.d.ts
 *.key
 *.pem
 *.mobileprovision
+google-services.json
+GoogleService-Info.plist
+*firebase-adminsdk*.json
 .DS_Store
 /ios
 /android
 supabase/.temp/
 supabase/.branches/
+.e2e-auth/
+playwright-report/
+test-results/
+tests/e2e/screenshots/

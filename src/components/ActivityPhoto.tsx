@@ -15,9 +15,13 @@ interface Props {
 
 export function ActivityPhoto({ before, after, label }: Props) {
   const [width, setWidth] = useState(0);
-  const [failed, setFailed] = useState(false);
+  const [failedKey, setFailedKey] = useState<string>();
   const [split, setSplit] = useState(0.5);
   const pressPosition = useRef(0.5);
+  const beforeKey = typeof before === 'object' && before && 'uri' in before ? before.uri : String(before ?? '');
+  const afterKey = typeof after === 'object' && after && 'uri' in after ? after.uri : String(after ?? '');
+  const sourceKey = `${beforeKey}|${afterKey}`;
+  const failed = failedKey === sourceKey;
   const pan = usePanGesture({
     enabled: !!before && !failed,
     runOnJS: true,
@@ -45,7 +49,7 @@ export function ActivityPhoto({ before, after, label }: Props) {
               source={after}
               style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]}
               resizeMode="cover"
-              onError={() => setFailed(true)}
+              onError={() => setFailedKey(sourceKey)}
               accessibilityLabel={before ? 'After · ' + label : label}
             />
             {before && width > 0 && (
@@ -59,7 +63,7 @@ export function ActivityPhoto({ before, after, label }: Props) {
                     style={{ width, height: '100%' }}
                     resizeMode="cover"
                     accessibilityLabel={'Before · ' + label}
-                    onError={() => setFailed(true)}
+                    onError={() => setFailedKey(sourceKey)}
                   />
                 </View>
                 <View

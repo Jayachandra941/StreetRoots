@@ -12,9 +12,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Notice } from '@/components/layout';
 import { useNeighborhoodData } from '@/hooks/useNeighborhoodData';
 import { AuthProvider, useAuth } from '@/state/AuthProvider';
-import { landingFor, routesFor } from '@/state/access';
+import { canModerate, landingFor, routesFor } from '@/state/access';
 import { withAccount } from '@/services/repository';
 import { SessionProvider } from '@/state/SessionProvider';
+import { NotificationsProvider } from '@/state/NotificationsProvider';
+import { MessagingProvider } from '@/state/MessagingProvider';
+import { SavedPostsProvider } from '@/state/SavedPostsProvider';
+import { PushProvider } from '@/state/PushProvider';
 import { colors } from '@/theme/tokens.json';
 
 void SplashScreen.preventAutoHideAsync();
@@ -22,7 +26,15 @@ void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Navigator />
+      <NotificationsProvider>
+        <MessagingProvider>
+          <SavedPostsProvider>
+            <PushProvider>
+              <Navigator />
+            </PushProvider>
+          </SavedPostsProvider>
+        </MessagingProvider>
+      </NotificationsProvider>
     </AuthProvider>
   );
 }
@@ -73,9 +85,15 @@ function Navigator() {
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="area" />
             <Stack.Screen name="notifications" />
+            <Stack.Screen name="notification-preferences" />
+            <Stack.Screen name="messages" />
+            <Stack.Screen name="messages/[id]" />
             <Stack.Screen name="posts/[id]" />
             <Stack.Screen name="groups/[id]" />
             <Stack.Screen name="events/[id]" />
+          </Stack.Protected>
+          <Stack.Protected redirectTo={redirectTo} guard={canModerate(access)}>
+            <Stack.Screen name="admin" />
           </Stack.Protected>
           <Stack.Protected redirectTo={redirectTo} guard={routes.guest}>
             <Stack.Screen name="welcome" />

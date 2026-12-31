@@ -3,6 +3,7 @@ import { ImagePlus, UserRound } from 'lucide-react-native';
 import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { Button, Chip, Copy } from '@/components/ui';
+import { LocationAutocompleteField } from '@/components/LocationAutocompleteField';
 import { AccountPage, Field, FormError, SignOut } from '@/features/auth/controls';
 import { codeOf, errorMessage } from '@/features/auth/rules';
 import { usePhotoPicker } from '@/features/create/usePhotoPicker';
@@ -192,19 +193,46 @@ export function OnboardingScreen() {
       )}
       {step === 1 && (
         <>
-          {(['state', 'city', 'neighbourhood'] as const).map((key, index) => (
-            <Field
-              key={key}
-              label={key[0]!.toUpperCase() + key.slice(1)}
-              value={draft[key]}
-              onChangeText={(value) => edit({ [key]: value })}
-              autoCapitalize="words"
-              maxLength={64}
-              placeholder={['Karnataka', 'Bengaluru', 'Indiranagar'][index]}
-            />
-          ))}
+          <LocationAutocompleteField
+            kind="state"
+            label="State"
+            value={draft.state}
+            placeholder="Karnataka"
+            onChangeText={(value) => edit({ state: value })}
+            onSelect={(item) => edit({ state: item.state ?? item.label })}
+          />
+          <LocationAutocompleteField
+            kind="city"
+            label="City"
+            value={draft.city}
+            stateContext={draft.state}
+            placeholder="Bengaluru"
+            onChangeText={(value) => edit({ city: value })}
+            onSelect={(item) =>
+              edit({
+                city: item.city ?? item.label,
+                ...(item.state ? { state: item.state } : {}),
+              })
+            }
+          />
+          <LocationAutocompleteField
+            kind="neighbourhood"
+            label="Neighbourhood"
+            value={draft.neighbourhood}
+            cityContext={draft.city}
+            stateContext={draft.state}
+            placeholder="Indiranagar"
+            onChangeText={(value) => edit({ neighbourhood: value })}
+            onSelect={(item) =>
+              edit({
+                neighbourhood: item.neighbourhood ?? item.label,
+                ...(item.city ? { city: item.city } : {}),
+                ...(item.state ? { state: item.state } : {}),
+              })
+            }
+          />
           <Copy variant="small" tone="muted">
-            Your location is private to your account. You can use any neighbourhood name.
+            Select a suggestion to avoid spelling mismatches with neighbours. Place search uses OpenStreetMap area names only — no GPS or personal details are sent.
           </Copy>
         </>
       )}

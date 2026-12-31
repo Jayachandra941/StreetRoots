@@ -8,8 +8,8 @@ export function validateAuth(mode: FormMode, email: string, password = '', confi
   if (mode === 'forgot' || mode === 'verify') return;
   if (!password) return 'Enter your password.';
   if (mode === 'login') return;
-  if (password.trim().length < 10 || password.length > 128)
-    return 'Use a password with 10 to 128 characters.';
+  if (password.trim().length < 6 || password.length > 128)
+    return 'Use a password with 6 to 128 characters.';
   if (confirm !== password) return 'The passwords don’t match.';
 }
 
@@ -26,7 +26,7 @@ export function errorMessage(error: unknown) {
     case 'email_not_confirmed':
       return 'Verify your email before logging in.';
     case 'weak_password':
-      return 'Choose a stronger password with a mix of characters.';
+      return 'That password does not meet the account security policy. Try a longer or less common password.';
     case 'same_password':
       return 'Choose a different password from the one you used before.';
     case 'over_email_send_rate_limit':

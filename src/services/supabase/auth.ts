@@ -1,6 +1,14 @@
+import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { getClient } from './client';
+import { unregisterSavedPushToken } from './push';
 import { sessionStorage } from './storage';
+
+// Expo Go does not register the custom streetroots:// scheme, so email callbacks
+// cannot reopen the app inside Expo Go (they land on a blank browser page).
+export function isExpoGo() {
+  return Platform.OS !== 'web' && Constants.appOwnership === 'expo';
+}
 
 const recoveryKey = 'streetroots-password-recovery';
 export const recovery = {
@@ -20,14 +28,15 @@ export async function logIn(email: string, password: string) {
   if (error || !data.session) throw error ?? new Error('Missing session');
 }
 
-export async function register(email: string, password: string) {
+export async function register(email: string, password: string): Promise<'ready' | 'verify' | 'exists'> {
   const { data, error } = await getClient().auth.signUp({
     email: email.trim(),
     password,
     options: { emailRedirectTo: callbackUrl() },
   });
   if (error || !data.user) throw error ?? new Error('Missing registration');
-  return data.session === null;
+  if (Array.isArray(data.user.identities) && data.user.identities.length === 0) return 'exists';
+  return data.session === null ? 'verify' : 'ready';
 }
 
 export async function requestLink(email: string, kind: 'verify' | 'forgot') {
@@ -60,6 +69,11 @@ export async function changePassword(password: string) {
 }
 
 export async function logOut() {
+  try {
+    await unregisterSavedPushToken();
+  } catch {
+    // Best-effort cleanup so logout still succeeds offline or when token is stale.
+  }
   const { error } = await getClient().auth.signOut({ scope: 'local' });
   if (error) throw error;
   await recovery.clear();

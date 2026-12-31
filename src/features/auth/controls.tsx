@@ -3,7 +3,7 @@ import { ArrowLeft, Eye, EyeOff, LogOut } from 'lucide-react-native';
 import { useState, type PropsWithChildren } from 'react';
 import { Pressable, ScrollView, TextInput, View, type TextInputProps } from 'react-native';
 import { Frame, goBack } from '@/components/layout';
-import { Button, Copy, DemoBadge, IconButton } from '@/components/ui';
+import { Button, ConfirmDialog, Copy, DemoBadge, IconButton } from '@/components/ui';
 import { logOut } from '@/services/supabase/auth';
 import { useAuth } from '@/state/AuthProvider';
 import { colors, fonts, spacing } from '@/theme/tokens.json';
@@ -112,25 +112,47 @@ export function TextLink({ label, href }: { label: string; href: Href }) {
 }
 
 export function SignOut() {
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+
+  async function confirmLogOut() {
+    setBusy(true);
+    setError(undefined);
+    try {
+      await logOut();
+      setConfirmOpen(false);
+    } catch {
+      setError('Couldn’t log out. Check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <View className="gap-2">
-      <FormError message={error} />
       <Button
         label="Log out"
         secondary
         icon={LogOut}
         busy={busy}
-        onPress={async () => {
-          setBusy(true);
-          try {
-            await logOut();
-          } catch {
-            setError('Couldn’t log out. Check your connection and try again.');
-          } finally {
-            setBusy(false);
-          }
+        onPress={() => {
+          setError(undefined);
+          setConfirmOpen(true);
+        }}
+      />
+      <ConfirmDialog
+        visible={confirmOpen}
+        title="Log out?"
+        message="You’ll need to sign in again to access your account."
+        confirmLabel="Log out"
+        destructive={false}
+        busy={busy}
+        error={error}
+        onConfirm={() => void confirmLogOut()}
+        onCancel={() => {
+          setError(undefined);
+          setConfirmOpen(false);
         }}
       />
     </View>

@@ -1,8 +1,15 @@
 import { router } from 'expo-router';
 import { ArrowLeft, Leaf, type LucideIcon } from 'lucide-react-native';
 import type { PropsWithChildren, ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { backend } from '@/config/env';
 import { colors, layout, spacing } from '@/theme/tokens.json';
 import { Button, Copy, DemoBadge, IconButton } from './ui';
 
@@ -28,10 +35,14 @@ export function Page({
   title,
   detail = false,
   right,
+  refreshing = false,
+  onRefresh,
 }: PropsWithChildren<{
   title: string;
   detail?: boolean;
   right?: ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }>) {
   return (
     <Frame detail={detail}>
@@ -44,11 +55,16 @@ export function Page({
         <Copy accessibilityRole="header" variant={detail ? 'heading' : 'title'} style={{ flex: 1 }}>
           {title}
         </Copy>
-        {right ?? <DemoBadge />}
+        {right ?? (backend.mode === 'demo' ? <DemoBadge /> : null)}
       </View>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
+        refreshControl={
+          onRefresh ? (
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.forest} />
+          ) : undefined
+        }
         contentContainerStyle={{
           gap: spacing.gutter,
           paddingHorizontal: spacing.gutter,
@@ -100,12 +116,23 @@ export function Notice({
   );
 }
 
-export function Missing({ title = 'Page unavailable' }: { title?: string }) {
+export function Missing({
+  title = 'Page unavailable',
+  message,
+}: {
+  title?: string;
+  message?: string;
+}) {
   return (
     <Page title={title} detail>
       <Notice
         title="We couldn’t find this page"
-        message="This link doesn’t match anything in the demo."
+        message={
+          message ??
+          (backend.mode === 'demo'
+            ? 'This link doesn’t match anything in the demo.'
+            : 'This link doesn’t match anything available to your account.')
+        }
         action={{ label: 'Return home', onPress: () => router.replace('/') }}
       />
     </Page>

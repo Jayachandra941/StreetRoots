@@ -1,7 +1,8 @@
-import type { Draft } from '../types/domain';
+import type { Area, Draft } from '../types/domain';
 
 export interface Session {
   areaId: string;
+  customArea?: Area;
   liked: string[];
   saved: string[];
   interested: string[];
@@ -12,7 +13,7 @@ export interface Session {
 }
 
 export type Action =
-  | { type: 'area'; id: string }
+  | { type: 'area'; id: string; customArea?: Area }
   | { type: 'toggle'; list: 'liked' | 'saved' | 'interested' | 'following'; id: string }
   | { type: 'read' }
   | { type: 'draft'; value?: Draft }
@@ -25,7 +26,7 @@ export function initialSession(areaId: string): Session {
 export function reduceSession(state: Session, action: Action): Session {
   switch (action.type) {
     case 'area':
-      return { ...state, areaId: action.id };
+      return { ...state, areaId: action.id, customArea: action.customArea };
     case 'toggle': {
       const list = state[action.list];
       const next = list.includes(action.id)

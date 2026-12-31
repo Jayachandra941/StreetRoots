@@ -14,7 +14,7 @@ const icons: Record<Category, LucideIcon> = {
 export function CategoryBadge({ category }: { category: Category }) {
   const Icon = icons[category];
   return (
-    <View className="flex-row items-center gap-1.5 self-center rounded-full bg-mint px-2.5 py-1.5">
+    <View className="flex-row items-center gap-1.5 self-start rounded-full bg-mint px-2.5 py-1.5">
       <Icon size={14} color={colors.forest} />
       <Copy variant="caption" tone="forest">
         {category}

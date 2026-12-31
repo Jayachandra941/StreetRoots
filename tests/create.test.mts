@@ -3,16 +3,17 @@ import test from 'node:test';
 import { descriptionLimit, newDraft, validateDraft } from '../src/features/create/draft.ts';
 import { dragSplit } from '../src/utils/compare.ts';
 
-test('preview requires meaningful text and an after photo', () => {
+test('preview requires meaningful text and supports text-only or image posts', () => {
   const draft = newDraft('north');
   assert.ok(validateDraft({ ...draft, description: '   ', after: 'local' }));
-  assert.ok(validateDraft({ ...draft, description: 'New tree', before: 'local' }));
+  assert.equal(validateDraft({ ...draft, description: 'New tree' }), undefined);
   assert.equal(validateDraft({ ...draft, description: 'New tree', after: 'local' }), undefined);
 });
 
 test('preview rejects duplicate photo URIs and oversized descriptions', () => {
   const draft = { ...newDraft('north'), after: 'file:two', description: 'x'.repeat(descriptionLimit) };
   assert.ok(validateDraft({ ...draft, before: draft.after }));
+  assert.match(validateDraft({ ...draft, after: undefined, before: 'file:one' }) ?? '', /after photo/);
   assert.ok(validateDraft({ ...draft, description: draft.description + 'x' }));
   assert.equal(validateDraft({ ...draft, before: 'file:one' }), undefined);
 });

@@ -2,25 +2,36 @@
   "expo": {
     "name": "StreetRoots",
     "slug": "streetroots",
+    "owner": "jayachandra941",
     "version": "0.1.0",
     "scheme": "streetroots",
     "icon": "./assets/brand/icon.png",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": true },
+    "ios": {
+      "supportsTablet": true
+    },
     "android": {
+      "package": "com.jayachandra941.streetroots.preview",
       "softwareKeyboardLayoutMode": "resize",
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand/foreground.png",
         "backgroundColor": "#174D38"
       }
     },
-    "web": { "bundler": "metro", "favicon": "./assets/brand/icon.png" },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/brand/icon.png"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
       [
         "expo-splash-screen",
-        { "backgroundColor": "#174D38", "image": "./assets/brand/foreground.png", "imageWidth": 176 }
+        {
+          "backgroundColor": "#174D38",
+          "image": "./assets/brand/foreground.png",
+          "imageWidth": 176
+        }
       ],
       [
         "expo-image-picker",
@@ -29,8 +40,27 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#174D38",
+          "defaultChannel": "streetroots-default"
+        }
       ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9a9d9be2-be31-4ad7-b4ad-81bff19d68d5"
+      }
+    }
   }
 }

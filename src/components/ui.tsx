@@ -1,7 +1,9 @@
+import type { PropsWithChildren } from 'react';
 import { isLoaded } from 'expo-font';
 import { Check, Search, X, type LucideIcon } from 'lucide-react-native';
 import {
   ActivityIndicator,
+  Modal,
   Image,
   Pressable,
   StyleSheet,
@@ -10,7 +12,7 @@ import {
   View,
   type TextProps,
 } from 'react-native';
-import { colors, fonts, spacing } from '@/theme/tokens.json';
+import { colors, fonts, layout, spacing } from '@/theme/tokens.json';
 import type { Member } from '@/types/domain';
 
 const typography = StyleSheet.create({
@@ -58,9 +60,11 @@ interface ButtonProps {
   onPress: () => void;
   icon?: LucideIcon;
   secondary?: boolean;
+  destructive?: boolean;
   busy?: boolean;
   disabled?: boolean;
   selected?: boolean;
+  compact?: boolean;
 }
 
 export function Button({
@@ -68,29 +72,125 @@ export function Button({
   onPress,
   icon: Icon,
   secondary,
+  destructive,
   selected,
   busy = false,
   disabled = false,
+  compact = false,
 }: ButtonProps) {
   const tone = secondary ? 'forest' : 'white';
+  const backgroundColor = destructive
+    ? colors.danger
+    : secondary
+      ? colors.mint
+      : colors.forest;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected, busy, disabled: busy || disabled }}
       disabled={busy || disabled}
       onPress={onPress}
-      className="min-h-target flex-row items-center justify-center gap-2 rounded-control px-4 py-3 active:opacity-70"
-      style={{ backgroundColor: secondary ? colors.mint : colors.forest, opacity: disabled ? 0.6 : 1 }}
+      className={`min-h-target flex-row items-center justify-center gap-2 rounded-control active:opacity-70 ${
+        compact ? 'px-3 py-2' : 'px-4 py-3'
+      }`}
+      style={{ backgroundColor, opacity: disabled ? 0.6 : 1 }}
     >
       {busy ? (
-        <ActivityIndicator color={colors[tone]} />
+        <View style={{ flexShrink: 0 }}>
+          <ActivityIndicator color={colors[tone]} />
+        </View>
       ) : (
-        Icon && <Icon size={19} color={colors[tone]} />
+        Icon && (
+          <View style={{ flexShrink: 0 }}>
+            <Icon size={compact ? 17 : 19} color={colors[tone]} />
+          </View>
+        )
       )}
-      <Copy variant="button" tone={tone} style={{ flexShrink: 1, textAlign: 'center' }}>
+      <Copy
+        variant={compact ? 'small' : 'button'}
+        tone={tone}
+        style={{ flexShrink: 1, textAlign: 'center' }}
+      >
         {label}
       </Copy>
     </Pressable>
+  );
+}
+
+export function AppDialog({
+  visible,
+  onClose,
+  children,
+}: PropsWithChildren<{ visible: boolean; onClose: () => void }>) {
+  return (
+    <Modal
+      visible={visible}
+      transparent
+      animationType="fade"
+      onRequestClose={onClose}
+      statusBarTranslucent
+    >
+      <View
+        className="flex-1 items-center justify-center px-5"
+        style={{ backgroundColor: 'rgba(23,35,28,0.5)' }}
+      >
+        <View
+          accessibilityViewIsModal
+          className="w-full gap-3 rounded-card bg-white p-5"
+          style={{ maxWidth: layout.contentMax }}
+        >
+          {children}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+export function ConfirmDialog({
+  visible,
+  title,
+  message,
+  confirmLabel,
+  cancelLabel = 'Cancel',
+  destructive = true,
+  busy = false,
+  error,
+  onConfirm,
+  onCancel,
+}: {
+  visible: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  busy?: boolean;
+  error?: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const close = () => {
+    if (!busy) onCancel();
+  };
+  return (
+    <AppDialog visible={visible} onClose={close}>
+      <Copy variant="heading">{title}</Copy>
+      <Copy tone="muted">{message}</Copy>
+      {!!error && <Copy accessibilityRole="alert" tone="danger">{error}</Copy>}
+      <View className="flex-row gap-2 pt-1">
+        <View className="flex-1">
+          <Button secondary label={cancelLabel} disabled={busy} onPress={close} />
+        </View>
+        <View className="flex-1">
+          <Button
+            destructive={destructive}
+            label={confirmLabel}
+            busy={busy}
+            onPress={onConfirm}
+          />
+        </View>
+      </View>
+    </AppDialog>
   );
 }
 
@@ -100,6 +200,8 @@ export function IconButton({
   label,
   selected,
   dot,
+  busy = false,
+  disabled = false,
 }: Omit<ButtonProps, 'icon'> & {
   icon: LucideIcon;
   dot?: boolean;
@@ -108,10 +210,11 @@ export function IconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, busy, disabled }}
+      disabled={busy || disabled}
       onPress={onPress}
       className="items-center justify-center rounded-full active:bg-mint"
-      style={{ width: spacing.target, height: spacing.target }}
+      style={{ width: spacing.target, height: spacing.target, opacity: disabled ? 0.6 : 1 }}
     >
       <Icon size={23} color={selected ? colors.forest : colors.ink} strokeWidth={1.9} />
       {dot && (

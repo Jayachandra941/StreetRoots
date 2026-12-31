@@ -9,7 +9,16 @@ export default function AccountStatus() {
   return (
     <Frame detail>
       <View className="flex-1 justify-center gap-4 px-gutter">
-        {access.stage === 'error' ? (
+        {access.stage === 'restricted' ? (
+          <>
+            <Notice
+              title={access.moderation.status === 'banned' ? 'Account banned' : 'Account suspended'}
+              message={access.moderation.notice ?? 'This account cannot access StreetRoots.'}
+              action={{ label: 'Check account status', onPress: reload }}
+            />
+            <SignOut />
+          </>
+        ) : access.stage === 'error' ? (
           <>
             <Notice
               title="Couldn’t load your account"
